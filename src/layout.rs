@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use cosmic::widget;
 use cosmic_osk_config::Config;
 use xkbcommon::xkb::{self, Keysym};
 
@@ -30,11 +29,20 @@ pub enum KeyKind {
     Normal,
 }
 
+/// What a key shows in place of its name.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum KeyIcon {
+    /// From the user's icon theme.
+    Themed(&'static str),
+    /// Compiled in from `res/`.
+    Built(&'static str),
+}
+
 #[derive(Clone, Debug)]
 pub struct KeyLevel {
     pub name: String,
     pub kind: KeyKind,
-    pub icon: Option<widget::icon::Handle>,
+    pub icon: Option<KeyIcon>,
 }
 
 impl KeyLevel {
@@ -59,7 +67,7 @@ impl KeyLevel {
 
         // Translate some keysym names
         name = match name.trim_start_matches("KP_") {
-            "Alt_L" | "Alt_R" | "Meta_L" => "Alt",
+            "Alt_L" | "Alt_R" | "Meta_L" | "Meta_R" => "Alt",
             "Caps_Lock" => "Caps",
             "Control_L" | "Control_R" => "Ctrl",
             "Delete" => "Del",
@@ -170,31 +178,17 @@ impl KeyLevel {
         };
 
         let icon = match sym {
-            Keysym::BackSpace => Some(widget::icon::from_name("edit-clear-symbolic").handle()),
-            Keysym::Return => Some(
-                widget::icon::from_svg_bytes(include_bytes!("../res/keycap-return.svg"))
-                    .symbolic(true),
-            ),
-            Keysym::Down => Some(widget::icon::from_name("pan-down-symbolic").handle()),
-            Keysym::Left => Some(widget::icon::from_name("pan-start-symbolic").handle()),
-            Keysym::Shift_L | Keysym::Shift_R => Some(
-                widget::icon::from_svg_bytes(include_bytes!("../res/keycap-shift.svg"))
-                    .symbolic(true),
-            ),
-            Keysym::Right => Some(widget::icon::from_name("pan-end-symbolic").handle()),
-            Keysym::Up => Some(widget::icon::from_name("pan-up-symbolic").handle()),
-            Keysym::XF86_AudioNext => {
-                Some(widget::icon::from_name("media-seek-forward-symbolic").handle())
-            }
-            Keysym::XF86_AudioPlay => {
-                Some(widget::icon::from_name("media-playback-start-symbolic").handle())
-            }
-            Keysym::XF86_AudioPause => {
-                Some(widget::icon::from_name("media-playback-pause-symbolic").handle())
-            }
-            Keysym::XF86_AudioPrev => {
-                Some(widget::icon::from_name("media-seek-backward-symbolic").handle())
-            }
+            Keysym::BackSpace => Some(KeyIcon::Themed("edit-clear-symbolic")),
+            Keysym::Return => Some(KeyIcon::Built("keycap-return.svg")),
+            Keysym::Down => Some(KeyIcon::Themed("pan-down-symbolic")),
+            Keysym::Left => Some(KeyIcon::Themed("pan-start-symbolic")),
+            Keysym::Shift_L | Keysym::Shift_R => Some(KeyIcon::Built("keycap-shift.svg")),
+            Keysym::Right => Some(KeyIcon::Themed("pan-end-symbolic")),
+            Keysym::Up => Some(KeyIcon::Themed("pan-up-symbolic")),
+            Keysym::XF86_AudioNext => Some(KeyIcon::Themed("media-seek-forward-symbolic")),
+            Keysym::XF86_AudioPlay => Some(KeyIcon::Themed("media-playback-start-symbolic")),
+            Keysym::XF86_AudioPause => Some(KeyIcon::Themed("media-playback-pause-symbolic")),
+            Keysym::XF86_AudioPrev => Some(KeyIcon::Themed("media-seek-backward-symbolic")),
             _ => None,
         };
 
@@ -204,7 +198,6 @@ impl KeyLevel {
 
 #[derive(Clone, Debug)]
 pub struct Key {
-    pub id: widget::Id,
     pub levels: Vec<KeyLevel>,
     pub width: f32,
     pub keycode: Option<KeyCode>,
@@ -383,7 +376,6 @@ impl Layout {
                 let spacer = matches!(keyname, "PRSC" | "NMLK" | "KP7" | "KP4" | "KP1" | "KP0");
 
                 let mut key = Key {
-                    id: widget::Id::unique(),
                     levels: vec![KeyLevel::for_name(keyname)],
                     width,
                     keycode: None,
@@ -407,7 +399,7 @@ impl Layout {
                         }
                     }
                     None => {
-                        eprintln!("cannot find keycode for {:?} in keymap", keyname);
+                        log::warn!("cannot find keycode for {:?} in keymap", keyname);
                     }
                 }
 

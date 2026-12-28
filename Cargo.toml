@@ -4,16 +4,25 @@ version = "1.12.0"
 edition = "2024"
 
 [dependencies]
-calloop = "0.14"
-cosmic-osk-config = { path = "config", features = ["subscription"] }
+anyhow = "1"
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = [
+    "macro",
+] }
+# These two live in cosmic-epoch-gpui, so build from that checkout.
+cosmic-gpui = { path = "../cosmic-gpui", features = ["single-instance"] }
+cosmic-osk-config = { path = "config" }
 env_logger = "0.11"
+futures = "0.3"
 gilrs = "0.11"
-libc = "0.2"
+gpui = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9e6edc85580d2283d5ae7ed4c9aabef983fc7bc3" }
+gpui_platform = { git = "https://github.com/DM-CA-AI-Agent/gpui", rev = "9e6edc85580d2283d5ae7ed4c9aabef983fc7bc3", features = [
+    "font-kit",
+    "wayland",
+    "x11",
+] }
 log = "0.4"
-paste = "1"
-tokio = { version = "1", features = ["rt"] }
+tokio = { version = "1", features = ["rt-multi-thread"] }
 unicode-width = "0.2"
-wayland-protocols = { version = "0.32", features = ["client"] }
 xkbcommon = "0.9"
 # Internationalization
 icu_collator = "1.5"
@@ -23,20 +32,17 @@ i18n-embed-fl = "0.9"
 rust-embed = "8"
 # reis = { version = "0.7.1", features = ["tokio"] }
 reis = { git = "https://github.com/ids1024/reis", features = ["tokio"] }
-ashpd = { version = "0.14.3", features = ["tokio", "remote_desktop", "screencast"] }
+# The same async runtime as GPUI, which uses ashpd itself.
+ashpd = { version = "0.14.3", default-features = false, features = ["async-io", "remote_desktop", "screencast"] }
 zbus = "6"
 
 [dev-dependencies]
 tempfile = "3"
 
-[dependencies.libcosmic]
-git = "https://github.com/pop-os/libcosmic"
-default-features = false
-features = ["multi-window", "single-instance", "tokio", "wayland", "winit"]
-
 [features]
 default = ["wgpu"]
-wgpu = ["libcosmic/wgpu"]
+# Kept so existing build scripts still work; GPUI picks its own renderer.
+wgpu = []
 
 [workspace]
 resolver = "3"
