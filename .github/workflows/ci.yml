@@ -34,7 +34,7 @@ jobs:
                   components: clippy
                   rustflags: ""
             - name: System dependencies
-              run: sudo apt-get update; sudo apt-get install pkg-config libudev-dev libxkbcommon-dev libwayland-dev
+              run: sudo apt-get update; sudo apt-get install pkg-config libudev-dev libxkbcommon-dev libfontconfig-dev libxkbcommon-x11-dev libwayland-dev
             - name: Clippy
               run: cargo clippy --workspace --all-targets -- -D warnings
 
@@ -48,7 +48,7 @@ jobs:
               with:
                   rustflags: ""
             - name: System dependencies
-              run: sudo apt-get update; sudo apt-get install pkg-config libudev-dev libxkbcommon-dev libwayland-dev
+              run: sudo apt-get update; sudo apt-get install pkg-config libudev-dev libxkbcommon-dev libfontconfig-dev libxkbcommon-x11-dev libwayland-dev
             - name: Test
               env:
                   RUST_BACKTRACE: full

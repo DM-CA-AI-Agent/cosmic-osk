@@ -7,6 +7,8 @@ Build-Depends:
     just (>= 1.13.0),
     libudev-dev,
     libxkbcommon-dev,
+    libfontconfig-dev,
+    libxkbcommon-x11-dev,
     pkg-config,
     rust-all,
 Standards-Version: 4.6.2
